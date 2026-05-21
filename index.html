@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NyveMedia — Universal Media Downloader</title>
+  <title>NyveMedia v2.0 — Universal Media Downloader</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
   <style>
     /* RESET & BASE */
@@ -351,6 +351,43 @@
       border: 1px solid rgba(250,204,21,0.1);
     }
 
+    .toast {
+      position: fixed;
+      bottom: 26px;
+      left: 50%;
+      transform: translateX(-50%) translateY(24px);
+      background: rgba(15,23,42,0.95);
+      color: #e5e7eb;
+      padding: 12px 18px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.08);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      z-index: 1200;
+      font-size: 0.95rem;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    body, body * {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    input, textarea, button {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
+
     .status-dot {
       width: 8px; height: 8px; border-radius: 50%;
       flex-shrink: 0;
@@ -589,11 +626,45 @@
 
     /* FOOTER */
     .footer {
-      text-align: center; padding: 40px 24px;
+      padding: 40px 24px;
       border-top: 1px solid rgba(255,255,255,0.03);
+      color: rgba(255,255,255,0.75);
     }
-    .footer p {
-      font-size: 0.8rem; color: rgba(255,255,255,0.15);
+    .footer-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+    .footer-brand {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #fff;
+    }
+    .footer-copy {
+      font-size: 0.9rem;
+      color: rgba(255,255,255,0.4);
+      max-width: 360px;
+      line-height: 1.5;
+    }
+    .footer-menu {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      justify-content: center;
+    }
+    .footer-link {
+      color: rgba(255,255,255,0.55);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+    .footer-link:hover {
+      color: #38bdf8;
     }
 
     /* FLOATING HELP */
@@ -832,7 +903,7 @@
     <nav class="nav">
       <div class="nav-brand">
         <span class="nav-logo">NyveMedia</span>
-        <span class="nav-badge">v1.0</span>
+        <span class="nav-badge">v2.0</span>
       </div>
       <div class="nav-actions">
         <a href="https://www.facebook.com/TakbirProfile" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Facebook</a>
@@ -840,7 +911,7 @@
     </nav>
 
     <!-- HERO -->
-    <section class="hero">
+    <section class="hero" id="top">
 
       <div class="hero-tagline">
         <div class="hero-chip">
@@ -856,6 +927,13 @@
       <!-- Input Card -->
       <div class="glass input-card">
         <div style="display:flex;flex-direction:column;gap:16px;">
+
+          <div style="display:flex;justify-content:center;margin-bottom:12px;">
+            <div class="format-toggle" id="modeToggle" style="padding:4px;">
+              <div class="format-opt active" data-mode="social" id="modeSocial" style="border-radius:8px;padding:8px 14px;cursor:pointer;">Social</div>
+              <div class="format-opt" data-mode="direct" id="modeDirect" style="border-radius:8px;padding:8px 14px;cursor:pointer;">Direct</div>
+            </div>
+          </div>
 
           <div class="input-row">
             <div class="input-wrap">
@@ -898,6 +976,7 @@
             <span class="status-dot" id="statusDot"></span>
             <span id="statusText">Waiting for input...</span>
           </div>
+          <div class="toast" id="toast" aria-live="polite"></div>
 
           <!-- Media Info -->
           <div class="media-info" id="mediaInfo">
@@ -918,8 +997,18 @@
             </div>
           </div>
 
+          <!-- Direct Link Converter (hidden for Social mode) -->
+          <div id="directSection" style="display:none;">
+            <span class="section-label">Direct Link Converter</span>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input type="text" id="directOutput" class="hero-input" style="flex:1;min-width:200px;" readonly placeholder="Converted direct link will appear here" />
+              <button class="btn btn-secondary btn-sm" id="copyDirectBtn">Copy</button>
+              <button class="btn btn-primary btn-sm" id="downloadDirectBtn">Download</button>
+            </div>
+          </div>
+
           <!-- Format -->
-          <div>
+          <div id="formatWrapper">
             <span class="section-label">Format</span>
             <div class="format-toggle" id="formatToggle">
               <div class="format-opt active" data-format="video" onclick="selectFormat('video')">
@@ -970,7 +1059,7 @@
     </section>
 
     <!-- HOW IT WORKS -->
-    <section class="how-section">
+    <section class="how-section" id="howSection">
       <div class="container-wide">
         <div class="how-header">
           <span>Guide</span>
@@ -1015,7 +1104,44 @@
               </div>
             </div>
             <h3>3. Download</h3>
-            <p>Pick your quality and hit <strong>Download</strong>.</p>
+            <p>Choose the best format and click <strong>Download</strong>. Your browser may open a new tab and use the menu (three dots) to finish the file download.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">04</div>
+            <div class="step-visual">
+              <div class="step-paste-box">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38ddef" stroke-width="2"><path d="M3 8V6a2 2 0 0 1 2-2h3"/><path d="M16 4h3a2 2 0 0 1 2 2v2"/><path d="M7 11h10"/><path d="M12 15v6"/><path d="M9 18h6"/></svg>
+                <span>Switch to Direct</span>
+              </div>
+            </div>
+            <h3>4. Direct Converter</h3>
+            <p>Switch to Direct mode, paste a shared file link from Google Drive, Dropbox, or MediaFire, and click Analyze to generate a direct download URL.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">05</div>
+            <div class="step-visual">
+              <div class="step-formats">
+                <div class="step-format-chip" style="color:#34d399;">Copy</div>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                <div class="step-format-chip" style="color:#f59e0b;">Download</div>
+              </div>
+            </div>
+            <h3>5. Copy or Download</h3>
+            <p>Use the Copy button to save the direct URL or the Download button to open it immediately. This is fastest for file-sharing links.</p>
+          </div>
+
+          <div class="step-card">
+            <div class="step-num">06</div>
+            <div class="step-visual">
+              <div class="step-paste-box" style="background:rgba(74,222,128,0.08);border-color:rgba(74,222,128,0.2);">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/></svg>
+                <span>Confirm & Save</span>
+              </div>
+            </div>
+            <h3>6. Confirm & Save</h3>
+            <p>After the download tab opens, use your browser’s save menu or the download icon to complete the download. For direct links, paste into a new tab if needed.</p>
           </div>
 
         </div>
@@ -1023,7 +1149,7 @@
     </section>
 
     <!-- SEND FEEDBACK -->
-    <section class="feedback-section">
+    <section class="feedback-section" id="feedbackSection">
       <div class="container">
         <div class="glass feedback-card">
           <div class="feedback-header">
@@ -1062,7 +1188,19 @@
 
     <!-- Footer -->
     <footer class="footer">
-      <p>NyveMedia &mdash; By NyzeX Studio</p>
+      <div class="footer-inner">
+        <div>
+          <p class="footer-brand">NyveMedia v2.0</p>
+          <p class="footer-copy">Universal media downloader for Social + Direct links.</p>
+          <p class="footer-copy">Created by NyzeX Studio. All rights reserved © 2026.</p>
+        </div>
+        <div class="footer-menu">
+          <a href="#top" class="footer-link">Home</a>
+          <a href="#howSection" class="footer-link">How It Works</a>
+          <a href="#feedbackSection" class="footer-link">Feedback</a>
+          <a href="#" class="footer-link">Help</a>
+        </div>
+      </div>
     </footer>
   </div>
 
@@ -1077,25 +1215,24 @@
       <ul class="help-list">
         <li>
           <span class="icon">&#9888;</span>
-          <div><strong>Link not recognized?</strong>
-          <p>Make sure it's a direct video link from YouTube, TikTok, Facebook, or Instagram. Shortened URLs may not work.</p></div>
+          <div><strong>Use Social mode for video/audio downloads</strong>
+          <p>Paste a YouTube, TikTok, Facebook, or Instagram link and click Analyze to fetch formats.</p></div>
         </li>
         <li>
           <span class="icon">&#9888;</span>
-          <div><strong>Instagram account is private?</strong>
-          <p>We can only download content from public accounts. Ask the user to make the post public or share it as a Reel.</p></div>
+          <div><strong>Use Direct mode for shared file links</strong>
+          <p>Paste Google Drive, Dropbox, or MediaFire links and switch to Direct mode to create a direct download URL.</p></div>
         </li>
         <li>
           <span class="icon">&#9888;</span>
-          <div><strong>Download stuck?</strong>
-          <p>Try refreshing the page. Very long videos or high resolutions (4K/8K) may take time to process.</p></div>
+          <div><strong>No conversion available?</strong>
+          <p>Make sure the link is a shared file link, not a folder or preview page. Private or expired links may not work.</p></div>
         </li>
         <li>
           <span class="icon">&#9888;</span>
-          <div><strong>Region-restricted content?</strong>
-          <p>Some region-locked videos may not be downloadable. Use a VPN as a workaround.</p></div>
+          <div><strong>Download blocked?</strong>
+          <p>If the browser does not start the download, try pasting the converted URL into a new tab or use a download manager.</p></div>
         </li>
-
       </ul>
     </div>
   </div>
@@ -1134,6 +1271,22 @@
       const downloadBtn     = document.getElementById('downloadBtn');
       const downloadBtnText = document.getElementById('downloadBtnText');
 
+      // Direct mode refs
+      const modeToggle       = document.getElementById('modeToggle');
+      const modeSocial       = document.getElementById('modeSocial');
+      const modeDirect       = document.getElementById('modeDirect');
+      const directSection    = document.getElementById('directSection');
+      const directOutput     = document.getElementById('directOutput');
+      const copyDirectBtn    = document.getElementById('copyDirectBtn');
+      const downloadDirectBtn= document.getElementById('downloadDirectBtn');
+      const toastEl          = document.getElementById('toast');
+
+      const formatToggleEl   = document.getElementById('formatToggle');
+      const formatWrapperEl  = document.getElementById('formatWrapper');
+      const resolutionSectionEl = document.getElementById('resolutionSection');
+
+      let currentMode = 'social'; // 'social' or 'direct'
+
       let currentAnalysis = null;
       let selectedFormat = 'video';
       let selectedFormatId = null;
@@ -1153,22 +1306,115 @@
         return null;
       }
 
+      function setMode(mode) {
+        currentMode = mode;
+        modeSocial.classList.toggle('active', mode === 'social');
+        modeDirect.classList.toggle('active', mode === 'direct');
+        // show/hide direct converter
+        directSection.style.display = mode === 'direct' ? 'block' : 'none';
+        // hide format/resolution/download when direct
+        if (formatWrapperEl) formatWrapperEl.style.display = mode === 'direct' ? 'none' : 'block';
+        if (formatToggleEl) formatToggleEl.style.display = mode === 'direct' ? 'none' : 'flex';
+        if (resolutionSectionEl) resolutionSectionEl.style.display = mode === 'direct' ? 'none' : 'block';
+        if (downloadBtn) downloadBtn.style.display = mode === 'direct' ? 'none' : 'inline-flex';
+
+        // adjust placeholder and badge
+        if (mode === 'direct') {
+          urlInput.placeholder = 'https://drive.google.com/file/d/... or https://www.dropbox.com/s/...';
+          platformLabel.textContent = 'Direct Link Converter';
+          platformBadge.className = 'platform-badge unknown visible';
+          // clear social-specific UI
+          mediaInfo.style.display = 'none';
+          if (document.getElementById('resGrid')) {
+            document.getElementById('resGrid').innerHTML = '<div class="res-chip disabled" style="grid-column:1/-1;cursor:default;">Direct mode — use converter below</div>';
+          }
+          directOutput.value = '';
+          copyDirectBtn.disabled = true;
+          downloadDirectBtn.disabled = true;
+        } else {
+          urlInput.placeholder = 'https://youtube.com/watch?v=...';
+          updatePlatformBadge();
+          // reset resGrid
+          if (document.getElementById('resGrid')) {
+            document.getElementById('resGrid').innerHTML = '<div class="res-chip disabled" style="grid-column:1/-1;cursor:default;">Analyze a link to see formats</div>';
+          }
+        }
+      }
+
+      // simple converters for common hosts
+      function convertDirectLink(url) {
+        if (!url) return '';
+        try {
+          const u = new URL(url);
+          const hostname = u.hostname.toLowerCase();
+
+          // Google Drive: /file/d/FILE_ID or open?id=ID
+          if (/drive.google.com/i.test(hostname)) {
+            const fileIdMatch = url.match(/\/file\/d\/([a-zA-Z0-9_-]+)/) || url.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+            if (fileIdMatch && fileIdMatch[1]) {
+              return `https://drive.google.com/uc?export=download&id=${fileIdMatch[1]}`;
+            }
+          }
+
+          // Dropbox: change dl=0 to dl=1 (force download) or add dl=1
+          if (/dropbox.com/i.test(hostname)) {
+            if (u.search) {
+              const params = new URLSearchParams(u.search);
+              params.set('dl', '1');
+              return `${u.origin}${u.pathname}?${params.toString()}`;
+            } else {
+              return `${u.origin}${u.pathname}?dl=1`;
+            }
+          }
+
+          // MediaFire best-effort: append /download to path if not present
+          if (/mediafire.com/i.test(hostname)) {
+            if (u.pathname.includes('/download')) return url;
+            return url.replace(/\/$/, '') + '/download';
+          }
+
+          // Fallback: return the original URL (browser will handle it)
+          return url;
+        } catch (e) {
+          return url;
+        }
+      }
+
+      function copyToClipboard(text) {
+        try { navigator.clipboard.writeText(text); } catch (_) {
+          const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        }
+      }
+
+      function showToast(message) {
+        if (!toastEl) return;
+        toastEl.textContent = message;
+        toastEl.classList.add('visible');
+        clearTimeout(toastEl._timeout);
+        toastEl._timeout = setTimeout(() => toastEl.classList.remove('visible'), 2000);
+      }
+
       /* ─── Platform Badge ───────────────────────────────── */
       function updatePlatformBadge() {
         const val = urlInput.value.trim();
         const platform = val ? detectPlatform(val) : null;
 
         platformBadge.className = 'platform-badge';
-        if (val && platform) {
-          platformBadge.classList.add(platform.cls, 'visible');
-          platformLabel.innerHTML = platform.icon + ' ' + platform.label + ' link detected';
-        } else if (val && !platform) {
+        if (currentMode === 'direct') {
           platformBadge.classList.add('unknown', 'visible');
-          platformLabel.textContent = 'Unsupported link — try YouTube, TikTok, Facebook, or Instagram';
+          platformLabel.textContent = 'Direct Link Converter';
         } else {
-          platformBadge.classList.add('unknown');
-          platformBadge.classList.remove('visible');
-          platformLabel.textContent = 'Paste a link to begin';
+          if (val && platform) {
+            platformBadge.classList.add(platform.cls, 'visible');
+            platformLabel.innerHTML = platform.icon + ' ' + platform.label + ' link detected';
+          } else if (val && !platform) {
+            platformBadge.classList.add('unknown', 'visible');
+            platformLabel.textContent = 'Unsupported link — try YouTube, TikTok, Facebook, or Instagram';
+          } else {
+            platformBadge.classList.add('unknown');
+            platformBadge.classList.remove('visible');
+            platformLabel.textContent = 'Paste a link to begin';
+          }
         }
 
         clearBtn.style.display = val ? 'block' : 'none';
@@ -1272,15 +1518,7 @@
           return;
         }
 
-        const platform = detectPlatform(url);
-        if (!platform) {
-          setStatus('error', 'Unsupported platform. Please use YouTube, TikTok, Facebook, or Instagram.');
-          settingsPanel.classList.add('open');
-          return;
-        }
-
         settingsPanel.classList.add('open');
-        setStatus('pending', 'Queued... waiting for API response');
         mediaInfo.style.display = 'none';
         thumbnailPreview.src = 'data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%27320%27 height=%27180%27 viewBox=%270 0 320 180%27%3E%3Crect fill=%27%231a1a2e%27 width=%27320%27 height=%27180%27/%3E%3Ctext x=%27160%27 y=%2795%27 text-anchor=%27middle%27 fill=%27%23333%27 font-size=%2714%27%3ENo thumb%3C/text%3E%3C/svg%3E';
         currentAnalysis = null;
@@ -1289,6 +1527,19 @@
         downloadBtn.disabled = true;
         downloadBtnText.textContent = 'Start Download';
 
+        if (currentMode === 'direct') {
+          // Convert link client-side for common hosts
+          const converted = convertDirectLink(url);
+          directOutput.value = converted || '';
+          const hasConverted = !!converted;
+          setStatus('complete', hasConverted ? 'Converted link ready' : 'No direct conversion available');
+          copyDirectBtn.disabled = !hasConverted;
+          downloadDirectBtn.disabled = !hasConverted;
+          return;
+        }
+
+        // Social mode: proceed with API
+        setStatus('pending', 'Queued... waiting for API response');
         // Brief pending display before fetching
         await new Promise(r => setTimeout(r, 300));
         setStatus('fetching', 'Fetching media metadata...');
@@ -1338,7 +1589,7 @@
         const formats = (data.medias || []).map((m, i) => {
           const type = (m.type || '').toLowerCase();
           const isAudio = type === 'audio';
-          const isImage = type === 'image' || type === 'photo' || type === 'picture';
+          const isImage = m.type === 'image' || m.type === 'photo' || m.type === 'picture';
           const label = (m.label || m.quality || '').trim();
           const ext = (m.ext || '').toLowerCase();
           let resolution = '';
@@ -1350,8 +1601,7 @@
             const sizeMatch = label.match(/(\d+x\d+)/);
             const width = m.width || m.w || m.image_width || null;
             const height = m.height || m.h || m.image_height || null;
-            const size = sizeMatch ? sizeMatch[1]
-              : (width && height ? `${width}x${height}` : '000x000');
+            const size = sizeMatch ? sizeMatch[1] : (width && height ? `${width}x${height}` : '000x000');
 
             resolution = `Photo ${size}`;
             if (!note || note.toLowerCase() === 'photo') {
@@ -1386,6 +1636,32 @@
 
       /* ─── Download ─────────────────────────────────────── */
       window.startDownload = async function() {
+        if (currentMode === 'direct') {
+          const link = directOutput.value || urlInput.value;
+          if (!link) return;
+          const guessedName = (link.split('/').pop() || 'download').split('?')[0];
+          const filename = guessedName.includes('.') ? guessedName : `download`;
+          setStatus('downloading', 'Opening direct link...');
+          downloadBtn.disabled = true;
+          downloadBtnText.textContent = 'Downloading...';
+          try {
+            const a = document.createElement('a');
+            a.href = link;
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setStatus('complete', 'Direct link opened.');
+          } catch (e) {
+            setStatus('error', 'Failed to open direct link.');
+          }
+          downloadBtn.disabled = false;
+          downloadBtnText.textContent = 'Download Again';
+          return;
+        }
+
         if (!currentAnalysis || !selectedFormatId) return;
 
         const fmt = availableFormats.find(f => f.format_id === selectedFormatId);
@@ -1411,33 +1687,18 @@
         }
 
         try {
-          let response;
-          try {
-            response = await fetch(fmt.download_url, { mode: 'cors' });
-          } catch (corsError) {
-            response = await fetch(fmt.download_url, { mode: 'no-cors' });
-          }
-
-          if (!response) throw new Error('Download request failed.');
-          if (!response.ok && response.type !== 'opaque') {
-            throw new Error(`Download request failed with status ${response.status}.`);
-          }
-
-          const blob = await response.blob();
-          const objectUrl = URL.createObjectURL(blob);
-          await triggerDownload(objectUrl, filename);
-          URL.revokeObjectURL(objectUrl);
-
-          setStatus('complete', 'File download started.');
-        } catch (err) {
-          setStatus('pending', 'Unable to fetch directly; opening link in a new tab.');
-          const fallbackUrl = fmt.download_url;
           const a = document.createElement('a');
-          a.href = fallbackUrl;
+          a.href = fmt.download_url;
           a.target = '_blank';
           a.rel = 'noopener noreferrer';
           a.download = filename;
+          document.body.appendChild(a);
           a.click();
+          a.remove();
+
+          setStatus('complete', 'Download link opened in a new tab.');
+        } catch (err) {
+          setStatus('error', 'Failed to open download link.');
         }
 
         downloadBtn.disabled = false;
@@ -1527,6 +1788,46 @@
 
       /* ─── Init ─────────────────────────────────────────── */
       // Clear any stale localStorage config from previous sessions
+      // Wire mode toggle and direct-converter buttons
+      try {
+        modeSocial.addEventListener('click', () => setMode('social'));
+        modeDirect.addEventListener('click', () => setMode('direct'));
+
+        copyDirectBtn.addEventListener('click', () => {
+          if (!directOutput.value) return;
+          copyToClipboard(directOutput.value);
+          setStatus('complete', 'Copied link to clipboard');
+          showToast('Link copied to clipboard');
+        });
+
+        downloadDirectBtn.addEventListener('click', () => {
+          if (!directOutput.value) return;
+          const a = document.createElement('a');
+          a.href = directOutput.value;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.download = (directOutput.value.split('/').pop() || 'download').split('?')[0];
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setStatus('complete', 'Download started');
+          showToast('Download started');
+        });
+
+        document.addEventListener('contextmenu', (event) => event.preventDefault());
+        document.addEventListener('copy', (event) => event.preventDefault());
+        document.addEventListener('selectstart', (event) => {
+          if (!['INPUT', 'TEXTAREA'].includes(event.target.tagName)) {
+            event.preventDefault();
+          }
+        });
+
+        // initial state
+        copyDirectBtn.disabled = true;
+        downloadDirectBtn.disabled = true;
+        setMode('social');
+      } catch (_) {}
+
       try { localStorage.removeItem('neondl_api_config'); } catch (_) {}
 
     })();
