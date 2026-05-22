@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>NyveMedia v2.0 — Documentation</title>
+  <style>
+    body{font-family:Inter,Arial,sans-serif;background:#0b0b11;color:#e6eef8;padding:32px}
+    h1,h2,h3{color:#fff}
+    pre{background:#071022;padding:12px;border-radius:8px;overflow:auto}
+    code{background:#071022;padding:2px 6px;border-radius:4px}
+    a{color:#7dd3fc}
+    ul{margin-left:1rem}
+    main{max-width:980px;margin:auto}
+  </style>
+</head>
+<body>
+  <main>
+    <h1>NyveMedia v2.0 — Documentation</h1>
+    <p>Version: 2.0<br/>Date: 2026-05-22</p>
+    <hr />
+
+    <h2>Overview</h2>
+    <p>NyveMedia is a single-page static web app for downloading media from social platforms (YouTube, TikTok, Facebook, Instagram) and converting shared file links (Google Drive, Dropbox, MediaFire) into direct download URLs.</p>
+
+    <h2>Project files (summary)</h2>
+    <ul>
+      <li><strong>index.html</strong> — Entrypoint HTML. References <em>style.css</em>, <em>config.js</em>, and <em>app.js</em>.</li>
+      <li><strong>style.css</strong> — Visual styles, layout, helper classes (e.g., <code>.hidden</code>, <code>.platform-badge</code>, <code>.res-grid</code>).</li>
+      <li><strong>config.js</strong> — Configuration constants (API keys, hostnames, platform patterns, durations).</li>
+      <li><strong>app.js</strong> — Main app logic: DOM bindings, mode switching, API requests, direct converter, and downloads.</li>
+      <li><strong>tmp_check.js</strong> (optional) — legacy/temporary script; safe to remove if unused.</li>
+      <li><strong>documentation.md</strong> / <strong>documentation.html</strong> — This documentation.</li>
+    </ul>
+
+    <h2>How it works (high level)</h2>
+    <ol>
+      <li>User pastes a URL into the input box.</li>
+      <li>App detects platform via patterns in <code>CONFIG.PLATFORMS</code>.</li>
+      <li>Two modes:
+        <ul>
+          <li><strong>Social</strong>: app posts the URL to the RapidAPI backend (<code>autolink</code>) and receives metadata + downloadable media URLs. The UI lists format/resolution chips to download.</li>
+          <li><strong>Direct</strong>: client-side conversion attempts to rewrite shared-file links (Drive, Dropbox, MediaFire) to direct download URLs without server calls.</li>
+        </ul>
+      </li>
+      <li>Download is initiated by creating an <code>&lt;a&gt;</code> element and calling <code>.click()</code> (opens a new tab or triggers download depending on browser).</li>
+    </ol>
+
+    <h2>Configuration (<code>config.js</code>)</h2>
+    <p>Open <code>config.js</code> and review fields. Key entries:</p>
+    <ul>
+      <li><code>CONFIG.RAPIDAPI_KEY</code> — RapidAPI key. Replace with your key before production.</li>
+      <li><code>CONFIG.RAPIDAPI_HOST</code> — API host (used in <code>realApiFetch</code>).</li>
+      <li><code>CONFIG.PLATFORMS</code> — Array of platform definitions. Each item has <code>label</code>, <code>regex</code> (JS RegExp), <code>cls</code>, and <code>icon</code>.</li>
+      <li><code>CONFIG.INTRO_SCREEN_DURATION</code> — Milliseconds before the intro overlay hides.</li>
+      <li><code>CONFIG.TOAST_DURATION</code> — Toast visible time in ms.</li>
+      <li><code>CONFIG.FEEDBACK_ENDPOINT</code> and <code>CONFIG.FEEDBACK_EMAIL</code> — Feedback delivery; adjust for your backend or leave mailto fallback.</li>
+    </ul>
+
+    <p>When editing <code>config.js</code>:
+    Keep values string-escaped. Example:</p>
+    <pre><code>const CONFIG = {
+  RAPIDAPI_KEY: 'your-rapidapi-key-here',
+  RAPIDAPI_HOST: 'neondl.p.rapidapi.com',
+  PLATFORMS: [
+    { label: 'YouTube', regex: /youtube\.com|youtu\.be/, cls: 'youtube', icon: '<svg.../>' },
+    // ...
+  ],
+};</code></pre>
+
+    <p><strong>Security note:</strong> do not commit secrets to public repositories; prefer environment-provided builds or server-side injection for production.</p>
+
+    <h2>Direct converter logic (client-side)</h2>
+    <p>The converter is implemented in <code>app.js</code> as <code>convertDirectLink(url)</code> with cases for:</p>
+    <ul>
+      <li>Google Drive: converts <code>/file/d/ID</code> or <code>?id=ID</code> → <code>https://drive.google.com/uc?export=download&id=ID</code>.</li>
+      <li>Dropbox: sets <code>dl=1</code> query param to force direct download.</li>
+      <li>MediaFire: appends <code>/download</code> to path if necessary.</li>
+      <li>Fallback: returns original URL.</li>
+    </ul>
+
+    <p><strong>UI wiring:</strong>
+    Enter <code>Direct</code> mode (UI toggle) to reveal the converter input (<code>#directSection</code>) and perform the conversion. <code>analyzeLink()</code> will run <code>convertDirectLink()</code> immediately in Direct mode and enable <code>Copy</code> / <code>Download</code> buttons when there is a converted link.</p>
+
+    <p>If conversion fails for a provider (for example, Drive requiring confirm pages for large files), a server-side fetch or a third-party conversion service may be required.</p>
+
+    <h2>Editing the UI and behavior</h2>
+    <ul>
+      <li>For text changes (labels, copy, help text), edit <code>index.html</code> strings directly.</li>
+      <li>To change where CSS variables or classes apply, update <code>style.css</code> and keep class names consistent with <code>app.js</code> (<code>id</code> &amp; <code>class</code> selectors referenced in code).</li>
+      <li>To add a new platform detection pattern, add a new object to <code>CONFIG.PLATFORMS</code> in <code>config.js</code> with a proper <code>regex</code> and <code>cls</code> value that matches existing CSS platform classes.</li>
+    </ul>
+
+    <p>Example: add <strong>Vimeo</strong> detection</p>
+    <pre><code>CONFIG.PLATFORMS.push({
+  label: 'Vimeo',
+  regex: /vimeo\.com/i,
+  cls: 'vimeo',
+  icon: '🎬'
+});</code></pre>
+
+    <p>You may also add a <code>.platform-badge.vimeo { /* styles */ }</code> rule to <code>style.css</code>.</p>
+
+    <h2>API usage (RapidAPI)</h2>
+    <p><code>app.js</code> uses <code>fetch()</code> to POST to:</p>
+    <pre><code>https://${'{'}CONFIG.RAPIDAPI_HOST{'}'}/v1/social/autolink</code></pre>
+
+    <p>Headers required:</p>
+    <ul>
+      <li><code>Content-Type: application/json</code></li>
+      <li><code>x-rapidapi-host: CONFIG.RAPIDAPI_HOST</code></li>
+      <li><code>x-rapidapi-key: CONFIG.RAPIDAPI_KEY</code></li>
+    </ul>
+
+    <p>Response expectation: JSON containing <code>title</code>, <code>thumbnail</code>, <code>duration</code>, <code>medias</code> (array with <code>url</code>, <code>type</code>, <code>formatId</code>, <code>label</code>, etc.). The client maps this into <code>formats</code> used by the UI.</p>
+
+    <p>If you want to use your own backend:</p>
+    <ol>
+      <li>Implement an endpoint that accepts <code>{ url }</code> and returns the JSON structure expected by <code>realApiFetch</code> (see <code>app.js</code> mapping block).</li>
+      <li>Update <code>CONFIG.RAPIDAPI_HOST</code> to your host and adjust headers / key handling in <code>realApiFetch</code> accordingly.</li>
+    </ol>
+
+    <h2>Deployment</h2>
+    <p>This is a static site — you can host it on any static host (Netlify, Vercel, GitHub Pages, S3 + CloudFront, etc.). Steps:</p>
+    <ol>
+      <li>Ensure <code>config.js</code> contains production API keys or points to your production backend.</li>
+      <li>Bundle/minify if desired. No build step required.</li>
+      <li>Upload these files to your static host root: <code>index.html</code>, <code>style.css</code>, <code>config.js</code>, <code>app.js</code>, plus any assets.</li>
+    </ol>
+
+    <p>Browser requirements: modern browsers with <code>fetch</code> and <code>clipboard</code> permissions for Paste/Copy (Clipboard API). Some direct download behaviors depend on browser settings (CORS, popup blocking).</p>
+
+    <h2>Security &amp; Privacy</h2>
+    <ul>
+      <li>Never expose private API keys in public repos. For production, consider a server-side proxy or serverless function that holds secrets.</li>
+      <li>The app disables <code>contextmenu</code> and copy selection globally — these are UI preferences implemented in <code>app.js</code>. You can remove that behavior by deleting the corresponding <code>document.addEventListener(...)</code> lines in <code>app.js</code>.</li>
+      <li>For GDPR/Privacy: if you collect feedback via <code>CONFIG.FEEDBACK_ENDPOINT</code>, ensure you have a privacy policy and secure transport (HTTPS).</li>
+    </ul>
+
+    <h2>Troubleshooting</h2>
+    <ol>
+      <li><strong>Direct UI shows "Converted link ready" but copy/download controls are hidden:</strong>
+        <ul>
+          <li>Ensure <code>#directSection</code> is visible. The app removes <code>.hidden</code> and opens the <code>settingsPanel</code> when switching to Direct mode.</li>
+          <li>If <code>.hidden { display: none !important }</code> exists, make sure <code>app.js</code> removes the class when setting Direct mode.</li>
+        </ul>
+      </li>
+      <li><strong>RapidAPI fetch fails:</strong>
+        <ul>
+          <li>Check <code>CONFIG.RAPIDAPI_KEY</code> and <code>CONFIG.RAPIDAPI_HOST</code> in <code>config.js</code>.</li>
+          <li>Confirm CORS and network connectivity. Use browser console to inspect network request and response body.</li>
+        </ul>
+      </li>
+      <li><strong>Large Drive files return a confirmation page instead of a direct file:</strong>
+        <ul>
+          <li>Drive may require a server-side fetch that handles the confirmation token. Consider implementing server-side flow or using Drive API with proper OAuth.</li>
+        </ul>
+      </li>
+      <li><strong>Downloads open new tab but do not auto-save:</strong>
+        <ul>
+          <li>Browser can block automatic downloads or ignore <code>download</code> attribute for cross-origin links. Use a server-side proxy or CORS-friendly host to serve files with proper headers.</li>
+        </ul>
+      </li>
+    </ol>
+
+    <h2>Extending functionality</h2>
+    <ul>
+      <li>Add more platform recognizers in <code>CONFIG.PLATFORMS</code>.</li>
+      <li>Add server-side conversion endpoints for providers requiring token exchange.</li>
+      <li>Improve format discovery by enriching the <code>realApiFetch</code> mapping in <code>app.js</code> — include <code>filesize</code>, bitrate, or audio bitrate if available.</li>
+    </ul>
+
+    <h2>Testing</h2>
+    <ul>
+      <li>Manual: open <code>index.html</code> locally in a browser and test both Social and Direct modes. Use browser devtools (Console &amp; Network) to inspect behavior.</li>
+      <li>Automated: since this is static JS/DOM logic, you can add unit tests with a headless browser (Puppeteer or Playwright) to simulate paste/analyze/download flows.</li>
+    </ul>
+
+    <h2>Support &amp; Contact</h2>
+    <p>For purchase/enterprise support contact: NyzeX Studio (see <code>index.html</code> footer link). Include steps to reproduce, browser + OS, and example URL.</p>
+
+    <h2>License</h2>
+    <p>Shipper should consult license terms; for internal use, keep private keys secure. This codebase contains no third-party license text; add your license file if required.</p>
+
+    <h2>How to fully edit the website</h2>
+    <p>This section walks a buyer or integrator through making UI, behavior, and API changes across the project.</p>
+    <h3>Overview of areas to edit</h3>
+    <ul>
+      <li><code>index.html</code>: page structure, text, markup, and placement of components (input, converter, media-info, buttons).</li>
+      <li><code>style.css</code>: visual styling, spacing, responsive behavior, theming variables, and new utility classes.</li>
+      <li><code>config.js</code>: platform detection definitions, API host/key, timeouts, and feature flags.</li>
+      <li><code>app.js</code>: application logic, DOM bindings, mode behaviour, API calls and client-side converters.</li>
+    </ul>
+
+    <h3>Safe editing workflow</h3>
+    <ol>
+      <li>Create a backup branch/folder before large edits.</li>
+      <li>Make incremental changes to one area (HTML → CSS → JS) and test locally in a browser.</li>
+      <li>Use browser DevTools to inspect elements and console logs for runtime errors after each change.</li>
+      <li>If changing <code>id</code> or <code>class</code> names in <code>index.html</code>, update corresponding selectors in <code>app.js</code> and <code>style.css</code>.</li>
+    </ol>
+
+    <h3>Adding/removing UI controls</h3>
+    <ol>
+      <li>Add the element to <code>index.html</code> with a unique <code>id</code>.</li>
+      <li>Add or update styles in <code>style.css</code>.</li>
+      <li>Bind events in <code>app.js</code> (add <code>document.getElementById('yourId')</code> and attach <code>.addEventListener(...)</code>).</li>
+    </ol>
+
+    <h3>Internationalization / text updates</h3>
+    <ul>
+      <li>Replace literal strings in <code>index.html</code> where appropriate.</li>
+      <li>For larger translations, extract UI strings into a simple <code>strings.js</code> object and reference keys in <code>app.js</code> and templates.</li>
+    </ul>
+
+    <h3>Theme and colors</h3>
+    <p>Edit gradients and color tokens directly in <code>style.css</code> or convert them to CSS variables at the top of the file for easy theme swapping.</p>
+
+    <h2>Replacing or customizing the API</h2>
+    <p>If you want to replace the RapidAPI integration with your own backend or a different service, here are the steps and expectations.</p>
+
+    <h3>Two integration points exist</h3>
+    <ol>
+      <li><code>config.js</code> — update <code>RAPIDAPI_HOST</code> (or add <code>CUSTOM_API_HOST</code>) and remove any public keys you don't want shipped.</li>
+      <li><code>app.js</code> — the function <code>realApiFetch(url)</code> performs the POST and maps the remote response into the internal shape used by the UI.</li>
+    </ol>
+
+    <h3>Minimal server contract (what <code>realApiFetch</code> expects)</h3>
+    <pre><code>{
+  "title": "Video title",
+  "thumbnail": "https://...jpg",
+  "duration": 123, // seconds
+  "source": "youtube",
+  "author": "Uploader name",
+  "medias": [
+    { "url": "https://...mp4", "type": "video", "formatId": "1", "label": "1080p", "ext": "mp4" },
+    { "url": "https://...mp3", "type": "audio", "formatId": "2", "label": "128k", "ext": "mp3" }
+  ]
+}</code></pre>
+
+    <h3>Example simple Node/Express endpoint (illustrative)</h3>
+    <pre><code>// server.js (example)
+const express = require('express');
+const bodyParser = require('body-parser');
+const cors = require('cors');
+const app = express();
+app.use(cors());
+app.use(bodyParser.json());
+
+app.post('/api/analyze', async (req, res) => {
+  const { url } = req.body;
+  // Implement fetching/parsing logic here (yt-dlp, custom scrapers, or third-party services)
+  // Return the JSON shape described above
+  res.json({ /* ... */ });
+});
+
+app.listen(3000);
+</code></pre>
+
+    <h3>Update <code>realApiFetch</code> in <code>app.js</code></h3>
+    <pre><code>async function realApiFetch(url) {
+  const resp = await fetch(CONFIG.CUSTOM_API_HOST + '/api/analyze', {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ url })
+  });
+  if (!resp.ok) throw new Error('API failed');
+  const data = await resp.json();
+  // Map fields from your server to the client model used below
+}</code></pre>
+
+    <h3>CORS and hosting notes</h3>
+    <ul>
+      <li>Your backend must allow CORS from the domain(s) hosting the site or you must proxy requests server-side.</li>
+      <li>Avoid embedding private API keys in client JavaScript. Keep secrets on the server and sign requests if needed.</li>
+    </ul>
+
+    <h3>Testing the replacement</h3>
+    <ol>
+      <li>Run your backend locally and update <code>config.js</code> to point to <code>http://localhost:3000</code> (or the correct host).</li>
+      <li>Use the browser devtools Network tab to verify the POST body and server response.</li>
+      <li>Ensure <code>app.js</code> mapping populates <code>formats</code> with <code>download_url</code>/<code>format_id</code>/<code>ext</code> so UI chips render correctly.</li>
+    </ol>
+
+    <hr />
+
+    <p>If you want, I can also generate a small example Express.js backend that wraps <code>yt-dlp</code> (or another extractor) and returns the expected JSON format so you can test end-to-end locally. Say the word and I'll scaffold it here.</p>
+
+  </main>
+</body>
+</html>
