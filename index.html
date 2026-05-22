@@ -1,0 +1,271 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NyveMedia v2.0 — Universal Media Downloader</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <svg class="svg-hidden" aria-hidden="true">
+    <defs>
+      <linearGradient id="progressGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#00b4ff" />
+        <stop offset="100%" stop-color="#a855f7" />
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <div class="intro-overlay" id="introOverlay">
+    <div>
+      <div class="intro-icon">
+        <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="url(#progressGrad)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+          <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+        </svg>
+      </div>
+      <div class="intro-logo">NyveMedia</div>
+      <div class="intro-sub">Universal Media Downloader</div>
+    </div>
+  </div>
+
+  <div class="bg-grid"></div>
+  <div class="bg-orbs">
+    <span></span><span></span><span></span>
+  </div>
+
+  <div class="app-container">
+    <nav class="nav">
+      <div class="nav-brand">
+        <span class="nav-logo">NyveMedia</span>
+        <span class="nav-badge">v2.0</span>
+      </div>
+      <div class="nav-actions">
+        <a href="https://www.facebook.com/TakbirProfile" target="_blank" rel="noopener noreferrer" class="btn btn-secondary btn-sm">Facebook</a>
+      </div>
+    </nav>
+
+    <section class="hero" id="top">
+      <div class="hero-tagline">
+        <div class="hero-chip">
+          <span class="hero-chip-dot"></span>
+          YouTube · TikTok · Facebook · Instagram
+        </div>
+        <h1 class="hero-title">Paste a Link.<br>Own the Content.</h1>
+        <p class="hero-sub">Download any video or audio from YouTube, TikTok, Facebook &amp; Instagram in pristine quality.</p>
+      </div>
+
+      <div class="glass input-card">
+        <div class="stack-col">
+          <div class="center-row">
+            <div class="format-toggle mode-toggle" id="modeToggle">
+              <div class="format-opt active" data-mode="social" id="modeSocial">Social</div>
+              <div class="format-opt" data-mode="direct" id="modeDirect">Direct</div>
+            </div>
+          </div>
+
+          <div class="input-row">
+            <div class="input-wrap">
+              <input type="url" class="hero-input" id="urlInput" placeholder="https://youtube.com/watch?v=..." autocomplete="off" spellcheck="false" />
+              <button class="input-clear" id="clearBtn" title="Clear">&times;</button>
+            </div>
+            <button class="btn btn-secondary btn-sm btn-paste" id="pasteBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+                <rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>
+              </svg>
+              Paste Link
+            </button>
+          </div>
+
+          <div class="action-row">
+            <div class="platform-badge unknown visible" id="platformBadge">
+              <span class="platform-icon">&#8853;</span>
+              <span id="platformLabel">Paste a link to begin</span>
+            </div>
+            <button class="btn btn-primary btn-icon" id="analyzeBtn">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+              Analyze &amp; Download
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-panel glass" id="settingsPanel">
+        <div class="settings-inner">
+          <div class="status-bar idle" id="statusBar">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="statusText">Waiting for input...</span>
+          </div>
+          <div class="toast" id="toast" aria-live="polite"></div>
+
+          <div class="media-info" id="mediaInfo">
+            <div class="media-thumb-wrap">
+              <img class="media-thumb" id="thumbnailPreview" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='180' viewBox='0 0 320 180'%3E%3Crect fill='%231a1a2e' width='320' height='180'/%3E%3Ctext x='160' y='95' text-anchor='middle' fill='%23333' font-size='14'%3ENo thumb%3C/text%3E%3C/svg%3E" alt="thumbnail" />
+            </div>
+            <div class="media-body">
+              <h3 class="media-title" id="mediaTitle">—</h3>
+              <p class="media-meta" id="mediaMeta">—</p>
+              <div class="media-actions">
+                <button class="btn btn-secondary btn-sm" id="thumbnailBtn">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Thumbnail
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div id="directSection" class="hidden">
+            <span class="section-label">Direct Link Converter</span>
+            <div class="input-row direct-row">
+              <input type="text" id="directOutput" class="hero-input flex-grow" readonly placeholder="Converted direct link will appear here" />
+              <button class="btn btn-secondary btn-sm" id="copyDirectBtn">Copy</button>
+              <button class="btn btn-primary btn-sm" id="downloadDirectBtn">Download</button>
+            </div>
+          </div>
+
+          <div id="formatWrapper">
+            <span class="section-label">Format</span>
+            <div class="format-toggle" id="formatToggle">
+              <div class="format-opt active" data-format="video"> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg> Video</div>
+              <div class="format-opt" data-format="audio"> <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> Audio Only</div>
+            </div>
+          </div>
+
+          <div id="resolutionSection">
+            <span class="section-label">Quality</span>
+            <div class="res-grid" id="resGrid">
+              <div class="res-chip disabled res-full">Analyze a link to see formats</div>
+            </div>
+          </div>
+
+          <button class="btn btn-primary btn-full" id="downloadBtn" disabled>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span id="downloadBtnText">Start Download</span>
+          </button>
+
+          <div class="progress-section" id="progressSection">
+            <div class="progress-ring progress-ring-large">
+              <svg width="80" height="80" viewBox="0 0 80 80">
+                <circle class="bg-circle" cx="40" cy="40" r="34" stroke-width="4"/>
+                <circle class="fg-circle" id="progressCircle" cx="40" cy="40" r="34" stroke-width="4" stroke-dasharray="213.6" stroke-dashoffset="213.6"/>
+              </svg>
+              <span class="progress-pct" id="progressPercent">0%</span>
+            </div>
+            <p class="progress-label" id="progressLabel">Initializing...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="how-section" id="howSection">
+      <div class="container-wide">
+        <div class="how-header">
+          <span>Guide</span>
+          <h2>How It Works</h2>
+        </div>
+        <div class="how-grid">
+          <div class="step-card">
+            <div class="step-num">01</div>
+            <div class="phone-mock">
+              <div class="screen">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <div class="dot-line"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+                <span class="step-caption">Share → Copy Link</span>
+              </div>
+            </div>
+            <h3>1. Find &amp; Copy</h3>
+            <p>Open the video in YouTube, TikTok, Facebook, or Instagram. Tap <strong>Share → Copy Link</strong>.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">02</div>
+            <div class="step-visual">
+              <div class="step-paste-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg><span>Paste Link</span></div>
+            </div>
+            <h3>2. Paste It</h3>
+            <p>Come back here and click <strong>Paste Link</strong> or press <kbd>Ctrl+V</kbd>.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">03</div>
+            <div class="step-visual">
+              <div class="step-formats"><div class="step-format-chip blue">MP4</div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg><div class="step-format-chip purple">MP3</div></div>
+            </div>
+            <h3>3. Download</h3>
+            <p>Choose the best format and click <strong>Download</strong>. Your browser may open a new tab and use the menu (three dots) to finish the file download.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">04</div>
+            <div class="step-visual">
+              <div class="step-paste-box"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#38ddef" stroke-width="2"><path d="M3 8V6a2 2 0 0 1 2-2h3"/><path d="M16 4h3a2 2 0 0 1 2 2v2"/><path d="M7 11h10"/><path d="M12 15v6"/><path d="M9 18h6"/></svg><span>Switch to Direct</span></div>
+            </div>
+            <h3>4. Direct Converter</h3>
+            <p>Switch to Direct mode, paste a shared file link from Google Drive, Dropbox, or MediaFire, and click Analyze to generate a direct download URL.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">05</div>
+            <div class="step-visual">
+              <div class="step-formats"><div class="step-format-chip green">Copy</div><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.2)" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg><div class="step-format-chip orange">Download</div></div>
+            </div>
+            <h3>5. Copy or Download</h3>
+            <p>Use the Copy button to save the direct URL or the Download button to open it immediately. This is fastest for file-sharing links.</p>
+          </div>
+          <div class="step-card">
+            <div class="step-num">06</div>
+            <div class="step-visual">
+              <div class="step-paste-box success"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/></svg><span>Confirm &amp; Save</span></div>
+            </div>
+            <h3>6. Confirm &amp; Save</h3>
+            <p>After the download tab opens, use your browser’s save menu or the download icon to complete the download. For direct links, paste into a new tab if needed.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="feedback-section" id="feedbackSection">
+      <div class="container">
+        <div class="glass feedback-card">
+          <div class="feedback-header">
+            <span>Get in touch</span>
+            <h2>Send Feedback</h2>
+            <p>Report bugs, suggest features, or hire us — we'd love to hear from you.</p>
+          </div>
+          <form class="feedback-form" id="feedbackForm">
+            <div class="feedback-field"><label for="feedbackName">Name</label><input type="text" class="feedback-input" id="feedbackName" placeholder="Your name" required /></div>
+            <div class="feedback-field"><label for="feedbackEmail">Email</label><input type="email" class="feedback-input" id="feedbackEmail" placeholder="you@example.com" required /></div>
+            <div class="feedback-field"><label for="feedbackMessage">Message</label><textarea class="feedback-input" id="feedbackMessage" placeholder="Tell us what's on your mind..." required></textarea></div>
+            <button type="submit" class="btn btn-primary btn-full" id="feedbackBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2L15 22l-4-9-9-4z"/></svg><span id="feedbackBtnText">Send Message</span></button>
+          </form>
+          <div class="feedback-success" id="feedbackSuccess"><div class="check">✓</div><h3>Message Sent!</h3><p>We'll get back to you as soon as possible.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div class="footer-inner">
+        <div><p class="footer-brand">NyveMedia v2.0</p><p class="footer-copy">Universal media downloader for Social + Direct links.</p><p class="footer-copy">Created by NyzeX Studio. All rights reserved © 2026.</p></div>
+        <div class="footer-menu"><a href="#top" class="footer-link">Home</a><a href="#howSection" class="footer-link">How It Works</a><a href="#feedbackSection" class="footer-link">Feedback</a><a href="#" class="footer-link">Help</a></div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="help-fab" id="helpFab">?</div>
+  <div class="help-overlay" id="helpOverlay">
+    <div class="glass-strong help-panel">
+      <button class="help-close" id="helpClose">&times;</button>
+      <h3 class="help-title">Troubleshooting</h3>
+      <ul class="help-list">
+        <li><span class="icon">⚠</span><div><strong>Use Social mode for video/audio downloads</strong><p>Paste a YouTube, TikTok, Facebook, or Instagram link and click Analyze to fetch formats.</p></div></li>
+        <li><span class="icon">⚠</span><div><strong>Use Direct mode for shared file links</strong><p>Paste Google Drive, Dropbox, or MediaFire links and switch to Direct mode to create a direct download URL.</p></div></li>
+        <li><span class="icon">⚠</span><div><strong>No conversion available?</strong><p>Make sure the link is a shared file link, not a folder or preview page. Private or expired links may not work.</p></div></li>
+        <li><span class="icon">⚠</span><div><strong>Download blocked?</strong><p>If the browser does not start the download, try pasting the converted URL into a new tab or use a download manager.</p></div></li>
+      </ul>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
