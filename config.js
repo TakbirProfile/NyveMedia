@@ -15,7 +15,7 @@
 const CONFIG = {
   // RapidAPI Configuration for social media downloads
   RAPIDAPI_HOST: 'social-download-all-in-one.p.rapidapi.com',
-  RAPIDAPI_KEY: 'd896a4098amsh0489f6baba75ef4p14be5djsn8d59062030c5', // ⚠️ SECURE THIS IMMEDIATELY
+  RAPIDAPI_KEY: '5daaf02506mshcfbbc294aadba73p1aa74ajsnf7acf2431315', // ⚠️ SECURE THIS IMMEDIATELY
   
   // Supported Platforms
   PLATFORMS: [
